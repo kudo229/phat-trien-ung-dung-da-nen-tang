@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: smartfit-api
+    name: smartfit-api-ptuddnt
     runtime: node
     rootDir: backend_api
     plan: free
@@ -21,7 +21,7 @@ services:
       - key: DB_PASSWORD
         sync: false
       - key: DB_DATABASE
-        value: test
+        value: smartfit_ptuddnt
       - key: DB_SSL
         value: "true"
       - key: JWT_SECRET
@@ -31,4 +31,4 @@ services:
       - key: GROQ_API_KEY
         sync: false
       - key: CORS_ORIGINS
-        value: "https://ai-product-development-end-to-end-f.vercel.app,https://smartfit-api.vercel.app,http://localhost:3000"
+        value: ""

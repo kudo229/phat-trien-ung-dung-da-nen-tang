@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 // Không đặt → backend chạy trên chính máy dev: máy ảo Android thấy máy dev ở 10.0.2.2, web/iOS Simulator/desktop
 // thấy ở localhost. Điện thoại thật cần địa chỉ LAN của máy dev (xem CLAUDE.md, mục Commands).
 const _configuredBaseUrl = String.fromEnvironment('API_BASE_URL');
-const defaultProductionApiUrl = 'https://smartfit-api-end-to-end.onrender.com';
+const defaultProductionApiUrl = 'https://smartfit-api-ptuddnt.onrender.com';
 
 String resolveApiBaseUrl({String configured = _configuredBaseUrl, bool isWeb = kIsWeb, TargetPlatform? platform}) {
   if (configured.trim().isNotEmpty) {
