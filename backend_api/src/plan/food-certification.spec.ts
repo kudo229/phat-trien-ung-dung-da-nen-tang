@@ -184,4 +184,25 @@ describe('Food Certificate verification & AI loop', () => {
       status: 'verified',
     });
   });
+
+  it('không ném lỗi 500 khi đổi món trên kế hoạch cũ có bữa khác chưa gắn chứng chỉ trước đó', async () => {
+    const legacyPlan = await samplePlan();
+    legacyPlan.days[2].meals[2].ingredients = [
+      {
+        name: 'Nguyên liệu món cũ trước cập nhật',
+        amount: 100,
+        unit: IngredientUnit.G,
+        category: IngredientCategory.PANTRY,
+      },
+    ];
+    delete legacyPlan.days[2].meals[2].food_certificate;
+
+    const swapped = await new MealSwapService(geminiOff, firstPick).swap({
+      profile: makeProfile(),
+      plan: legacyPlan,
+      meal_id: 'm1_2',
+    });
+
+    expect(swapped.days[0].meals[1].food_certificate?.status).toBe('verified');
+  });
 });

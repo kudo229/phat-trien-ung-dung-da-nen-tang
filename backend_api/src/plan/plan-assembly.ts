@@ -10,7 +10,7 @@ import type { PlanContentDto } from './dto/plan-content.dto.js';
 import { IngredientCategory, IngredientUnit } from './enums/ingredient.enum.js';
 import { MealType } from './enums/meal-type.enum.js';
 import type { PlanSource } from './enums/plan-source.enum.js';
-import { attachFoodCertificate } from './food-certification.js';
+import { tryAttachFoodCertificate } from './food-certification.js';
 import { normalizeKey } from './text.util.js';
 
 export const MEAL_ORDER = [MealType.BREAKFAST, MealType.LUNCH, MealType.DINNER];
@@ -44,7 +44,7 @@ export function assemblePlan(
           calories: Math.round(meal.calories),
         };
         return {
-          ...attachFoodCertificate(rounded),
+          ...tryAttachFoodCertificate(rounded),
           meal_id: `m${dayNumber}_${mealIndex + 1}`,
         };
       }),

@@ -38,27 +38,27 @@
     { "name": "Canh rau củ đậu phụ non", "code": "VSATTP-VN-034", "category": "Món thanh đạm" }
   ],
   "certified_ingredients": [
-    "Ức gà", "Thịt gà", "Thịt gà bỏ da", "Đùi gà", "Cánh gà",
-    "Thịt bò", "Thịt bò nạc", "Thăn bò", "Bắp bò",
-    "Thịt heo", "Thịt heo nạc", "Thịt nạc băm", "Thịt nạc vai", "Thịt thăn heo", "Thịt heo ba chỉ", "Chả lụa", "Pate gan heo",
-    "Cá hồi", "Cá basa", "Cá lóc", "Cá thu", "Cá nục", "Cá diêu hồng", "Cá chép", "Cá rô phi", "Cá ngừ", "Cá trắm",
-    "Tôm", "Tôm sú", "Tôm thẻ", "Mực", "Cua đồng", "Thịt cua", "Nghêu", "Hến",
+    "Ức gà", "Thịt gà", "Thịt gà bỏ da", "Thịt gà ta", "Đùi gà", "Cánh gà", "Chân gà", "Gà xé",
+    "Thịt bò", "Thịt bò nạc", "Thịt bò bằm", "Thăn bò", "Bắp bò", "Gầu bò",
+    "Thịt heo", "Thịt heo nạc", "Thịt nạc", "Thịt nạc băm", "Thịt băm", "Thịt nạc vai", "Thịt thăn heo", "Thịt heo ba chỉ", "Sườn heo", "Sườn non", "Chả lụa", "Giò lụa", "Chả cá", "Pate gan heo", "Thịt vịt", "Ức vịt",
+    "Cá hồi", "Cá basa", "Cá lóc", "Cá thu", "Cá nục", "Cá diêu hồng", "Cá chép", "Cá rô phi", "Cá rô", "Cá ngừ", "Cá trắm", "Cá trích", "Cá bống",
+    "Tôm", "Tôm sú", "Tôm thẻ", "Tôm đồng", "Tôm khô", "Mực", "Cua đồng", "Thịt cua", "Nghêu", "Hến", "Sò", "Ốc",
     "Trứng gà", "Trứng vịt", "Trứng cút", "Lòng trắng trứng",
-    "Đậu phụ", "Đậu phụ non", "Đậu hũ", "Đậu hũ non", "Sữa tươi", "Sữa tươi không đường", "Sữa chua", "Sữa chua không đường", "Sữa đậu nành", "Phô mai",
-    "Gạo tẻ", "Gạo lứt", "Gạo nếp", "Cơm trắng", "Cơm gạo lứt",
-    "Bún tươi", "Bánh phở", "Mì Quảng", "Mì trứng", "Miến dong", "Hủ tiếu", "Bánh mì", "Bánh mì nguyên cám", "Bánh cuốn", "Bánh đa",
-    "Yến mạch", "Khoai lang", "Khoai tây", "Khoai môn", "Ngô ngọt", "Bắp ngọt",
-    "Rau cải", "Rau cải ngọt", "Cải bẹ xanh", "Cải thìa", "Cải thảo", "Bắp cải", "Súp lơ xanh", "Bông cải xanh", "Súp lơ trắng",
-    "Rau muống", "Rau ngót", "Rau lang", "Mồng tơi", "Rau dền", "Rau đay", "Cần tây", "Rau sống", "Rau thơm", "Rau răm", "Ngò rí", "Hành lá", "Hành tây", "Hành tím", "Hành phi", "Tỏi", "Gừng", "Nghệ", "Sả", "Ớt", "Chanh",
-    "Cà chua", "Dưa leo", "Bí đỏ", "Bí xanh", "Bầu", "Mướp", "Khổ qua", "Cà rốt", "Củ cải trắng", "Đậu bắp", "Đậu que", "Đậu cô ve", "Giá đỗ", "Đu đủ xanh", "Nấm rơm", "Nấm hương", "Nấm đông cô", "Nấm mèo", "Nấm đùi gà", "Nấm kim châm", "Măng tây", "Bơ",
-    "Chuối", "Táo", "Cam", "Ổi", "Thanh long", "Dứa", "Thơm", "Bưởi", "Xoài", "Dâu tây", "Dưa hấu",
-    "Đậu xanh", "Đậu đen", "Đậu đỏ", "Đậu phộng", "Hạt điều", "Hạt chia", "Mè", "Vừng",
-    "Dầu ăn", "Dầu ô liu", "Dầu mè", "Nước mắm", "Nước tương", "Xì dầu", "Mật ong", "Muối", "Tiêu", "Đường", "Giấm", "Tương ớt", "Me", "Hạt nêm"
+    "Đậu phụ", "Đậu phụ non", "Đậu hũ", "Đậu hũ non", "Đậu hũ trắng", "Tàu hũ", "Sữa tươi", "Sữa tươi không đường", "Sữa chua", "Sữa chua không đường", "Sữa đậu nành", "Sữa hạt", "Phô mai",
+    "Gạo tẻ", "Gạo lứt", "Gạo nếp", "Cơm trắng", "Cơm gạo lứt", "Cơm",
+    "Bún tươi", "Bún", "Bún gạo", "Bánh phở", "Phở", "Mì Quảng", "Mì trứng", "Miến dong", "Miến", "Hủ tiếu", "Bánh mì", "Bánh mì nguyên cám", "Bánh cuốn", "Bánh đa", "Bánh tráng",
+    "Yến mạch", "Khoai lang", "Khoai tây", "Khoai môn", "Ngô ngọt", "Bắp ngọt", "Bắp", "Ngô",
+    "Rau cải", "Rau cải ngọt", "Rau cải xanh", "Cải bẹ xanh", "Cải thìa", "Cải thảo", "Bắp cải", "Súp lơ xanh", "Bông cải xanh", "Súp lơ trắng",
+    "Rau muống", "Rau ngót", "Rau lang", "Mồng tơi", "Rau dền", "Rau đay", "Rau đắng", "Cần tây", "Rau sống", "Rau thơm", "Rau răm", "Ngò rí", "Ngò", "Hành lá", "Hành tây", "Hành tím", "Hành phi", "Hành", "Tỏi", "Gừng", "Nghệ", "Sả", "Riềng", "Ớt", "Chanh", "Tắc", "Quất", "Xà lách", "Cải xoăn",
+    "Cà chua", "Cà tím", "Cà rốt", "Dưa leo", "Dưa chuột", "Bí đỏ", "Bí xanh", "Bí đao", "Bầu", "Mướp", "Khổ qua", "Mướp đắng", "Củ cải trắng", "Đậu bắp", "Đậu que", "Đậu cô ve", "Giá đỗ", "Giá", "Đu đủ xanh", "Nấm rơm", "Nấm hương", "Nấm đông cô", "Nấm mèo", "Mộc nhĩ", "Nấm đùi gà", "Nấm kim châm", "Nấm", "Măng tây", "Bơ",
+    "Chuối", "Táo", "Cam", "Ổi", "Thanh long", "Dứa", "Thơm", "Bưởi", "Xoài", "Dâu tây", "Dưa hấu", "Đu đủ", "Lê", "Nho",
+    "Đậu xanh", "Đậu đen", "Đậu đỏ", "Đậu phộng", "Lạc", "Hạt điều", "Hạt chia", "Hạnh nhân", "Óc chó", "Mè", "Vừng",
+    "Nước dùng", "Nước dùng gà", "Nước hầm xương", "Nước lọc", "Nước cốt dừa", "Dầu ăn", "Dầu ô liu", "Dầu mè", "Dầu hào", "Nước mắm", "Nước tương", "Xì dầu", "Mật ong", "Muối", "Tiêu", "Hạt tiêu", "Đường", "Giấm", "Tương ớt", "Tương cà", "Tương đen", "Me", "Hạt nêm", "Bơ đậu phộng"
   ],
   "banned_or_unsafe_terms": [
     "hàn the", "formol", "foocmon", "phẩm màu công nghiệp", "chất tạo nạc",
-    "chất bảo quản cấm", "tiết canh", "thịt sống", "cá sống", "gỏi sống",
-    "nội tạng chưa kiểm dịch", "rượu", "bia", "chất kích thích",
+    "chất bảo quản", "chất tạo ngọt", "phụ gia", "tiết canh", "thịt sống", "cá sống", "gỏi sống",
+    "nội tạng chưa kiểm dịch", "chưa kiểm dịch", "rượu", "bia", "chất kích thích",
     "không rõ nguồn gốc", "ôi thiu", "hết hạn", "nấm độc", "cá nóc"
   ]
 }

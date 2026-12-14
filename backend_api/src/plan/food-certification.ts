@@ -263,3 +263,20 @@ export function attachFoodCertificate<T extends MealContentDto>(
     food_certificate: result.certificate,
   };
 }
+
+/**
+ * Gắn chứng chỉ an toàn cho assemblePlan:
+ * - Nếu món đạt kiểm định thì gắn food_certificate.
+ * - Nếu món thuộc kế hoạch cũ của người dùng tạo trước khi bật tính năng chứng chỉ (lúc rebuildPlan),
+ *   không ném lỗi 500 làm sập API đổi món/feedback.
+ */
+export function tryAttachFoodCertificate<T extends MealContentDto>(meal: T): T {
+  const result = verifyMealCertificate(meal);
+  if (!result.passed || !result.certificate) {
+    return meal;
+  }
+  return {
+    ...meal,
+    food_certificate: result.certificate,
+  };
+}
