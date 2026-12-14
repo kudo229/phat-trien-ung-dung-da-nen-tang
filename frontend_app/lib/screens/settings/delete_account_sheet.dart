@@ -8,6 +8,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/plan_provider.dart';
 import '../../widgets/ui_kit.dart';
 
+// BottomSheet xác nhận xóa vĩnh viễn tài khoản và lịch sử kế hoạch trên máy chủ.
 class DeleteAccountSheet extends StatefulWidget {
   const DeleteAccountSheet({super.key});
 
@@ -16,9 +17,10 @@ class DeleteAccountSheet extends StatefulWidget {
 }
 
 class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
-  String? _error;
-  bool _deleting = false;
+  String? _error; // Lưu thông báo lỗi nếu API xóa thất bại.
+  bool _deleting = false; // Cờ khóa nút bấm khi đang gọi API xóa.
 
+  // Hàm xử lý khi người dùng bấm nút "Xóa tài khoản".
   Future<void> _confirmDelete() async {
     final auth = context.read<AuthProvider?>();
     if (auth == null || _deleting) return;
@@ -27,8 +29,11 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
       _error = null;
     });
     try {
+      // Gọi API DELETE /api/v1/me và đăng xuất khỏi phiên hiện tại.
       await auth.deleteAccount();
       if (!mounted) return;
+      // Nếu trên máy đang có sẵn 1 plan thì đóng sheet để dùng tiếp ở chế độ khách;
+      // ngược lại chưa có plan thì đẩy về màn hình Welcome.
       final hasPlan = context.read<PlanProvider?>()?.hasPlan ?? false;
       if (hasPlan) {
         Navigator.pop(context);

@@ -9,6 +9,8 @@ import '../../widgets/auth_sheet.dart';
 import '../../widgets/ui_kit.dart';
 import 'delete_account_sheet.dart';
 
+// Màn hình Cài đặt (SettingsScreen): quản lý tài khoản (Đăng nhập, Đổi mật khẩu, Đăng xuất, Xóa tài khoản)
+// và các tùy chọn quyền riêng tư của ứng dụng.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 

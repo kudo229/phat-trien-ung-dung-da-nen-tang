@@ -10,6 +10,7 @@ import type { SwapMealDto } from '../dto/adjust-plan.dto.js';
 import type { MealPlanResponseDto } from '../dto/meal-plan-response.dto.js';
 import { type DayContentDto, MealContentDto } from '../dto/plan-content.dto.js';
 import { generateWithRetry } from '../gemini-retry.js';
+import { verifyMealCertificate } from '../food-certification.js';
 import { scaleMealToCalories } from '../meal-scaling.js';
 import {
   type CalorieRange,
@@ -79,6 +80,8 @@ export class MealSwapService {
       ...(findAvoidedIngredient(meal, context.match.avoidIngredients) === null
         ? []
         : ['có nguyên liệu người dùng cần tránh']),
+      // Kiểm tra chứng chỉ thực phẩm: nếu FAIL thì vòng lặp AI sẽ chọn món khác đạt chuẩn.
+      ...verifyMealCertificate(meal).reasons,
       ...findPlanViolations({ days: withMeal(meal) }, context.target),
     ];
 

@@ -28,6 +28,7 @@ import {
 } from './plan-diagnostics.js';
 import { scaleMealsToTotal } from './meal-scaling.js';
 import { assemblePlan } from './plan-assembly.js';
+import { findFoodCertificateIssues } from './food-certification.js';
 import { parsePlanContent, parsePlanStructure } from './plan-validation.js';
 import { hasRestrictions, profileWarnings, WARNINGS } from './plan-warnings.js';
 import {
@@ -143,8 +144,13 @@ export class PlanService {
             }),
             target,
           );
+          // Vòng lặp kiểm tra: cấu trúc DTO -> hạn chế dị ứng -> chứng chỉ thực phẩm Việt Nam.
+          // Nếu món chưa pass chứng chỉ thực phẩm, trả mã FOOD_CERTIFICATE_FAILED để Groq chọn lại món khác ở vòng tiếp theo.
           repair = plan
-            ? findRestrictionIssues(plan.days, match)
+            ? [
+                ...findRestrictionIssues(plan.days, match),
+                ...findFoodCertificateIssues(plan.days),
+              ]
             : (issues ?? [
                 {
                   validator: 'class-validator',
@@ -260,7 +266,13 @@ export class PlanService {
           target,
         );
         if (!plan) return { value: null, errors };
-        const violations = findRestrictionViolations(plan.days, match);
+        const certIssues = findFoodCertificateIssues(plan.days);
+        const violations = [
+          ...findRestrictionViolations(plan.days, match),
+          ...(certIssues.length > 0
+            ? ['Món ăn chưa đạt chứng chỉ an toàn & dinh dưỡng thực phẩm']
+            : []),
+        ];
         return violations.length > 0
           ? { value: null, errors: violations }
           : { value: plan, errors: [] };

@@ -27,6 +27,7 @@ import type { MuscleGroup } from '../enums/exercise.enum.js';
 import { Eating } from '../enums/feedback.enum.js';
 import { PlanSource } from '../enums/plan-source.enum.js';
 import { generateWithRetry } from '../gemini-retry.js';
+import { findFoodCertificateIssues } from '../food-certification.js';
 import { assemblePlan, MEAL_ORDER } from '../plan-assembly.js';
 import {
   dayCalorieBounds,
@@ -440,6 +441,9 @@ export class FeedbackService {
             [candidateDays[dayIndex]],
             context.match,
           ),
+          ...(findFoodCertificateIssues([candidateDays[dayIndex]]).length > 0
+            ? ['Món ăn cân đối chưa đạt chứng chỉ an toàn & dinh dưỡng thực phẩm']
+            : []),
         ];
         return errors.length > 0
           ? { value: null, errors }

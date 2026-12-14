@@ -465,6 +465,36 @@ class MealCard extends StatelessWidget {
                                   ),
                                 ),
                               ),
+                              if (meal.foodCertificate case final cert?)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primarySoft,
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.verified_outlined,
+                                        size: 11,
+                                        color: AppColors.primaryDark,
+                                      ),
+                                      const SizedBox(width: 3),
+                                      Text(
+                                        cert.code,
+                                        style: AppTextStyles.bodySmall.copyWith(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.primaryDark,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                             ],
                           );
                         },

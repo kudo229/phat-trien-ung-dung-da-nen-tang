@@ -1,3 +1,4 @@
+// Controller tiếp nhận các HTTP request liên quan đến Tài khoản & Hồ sơ dưới tiền tố /api/v1.
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Post, Put, UseGuards } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -16,11 +17,12 @@ import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { CurrentUser, JwtAuthGuard } from './jwt-auth.guard.js';
 
-@ApiTags('auth')
+@ApiTags('auth') // Gom nhóm các API này vào mục "auth" trên Swagger UI (/docs).
 @Controller('api/v1')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(private  readonly auth: AuthService) {}
 
+  // POST /api/v1/auth/register — Đăng ký tài khoản mới (trả về JWT + thông tin user).
   @Post('auth/register')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Đăng ký tài khoản mới bằng email và mật khẩu' })
@@ -29,6 +31,7 @@ export class AuthController {
     return this.auth.register(dto);
   }
 
+  // POST /api/v1/auth/login — Đăng nhập bằng email + mật khẩu (sai trả 401).
   @Post('auth/login')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Đăng nhập bằng email và mật khẩu' })
@@ -38,6 +41,9 @@ export class AuthController {
     return this.auth.login(dto);
   }
 
+  // POST /api/v1/auth/change-password — Đổi mật khẩu.
+  // @UseGuards(JwtAuthGuard) bắt buộc request phải gửi kèm JWT hợp lệ ở header Authorization.
+  // @CurrentUser() tự động trích xuất User đang đăng nhập từ token.
   @Post('auth/change-password')
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAuthGuard)
@@ -51,6 +57,7 @@ export class AuthController {
     return this.auth.changePassword(user.id, dto);
   }
 
+  // POST /api/v1/auth/google — Đăng nhập bằng Google ID Token (hoặc mock:<email> khi test).
   @Post('auth/google')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Đổi Google ID Token lấy JWT của SmartFit (BRD FR-6)' })
@@ -60,6 +67,7 @@ export class AuthController {
     return this.auth.loginWithGoogle(dto.id_token);
   }
 
+  // GET /api/v1/me/profile — Lấy lại chỉ số thể chất đã lưu trên DB để đồng bộ đa thiết bị.
   @Get('me/profile')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
@@ -68,6 +76,7 @@ export class AuthController {
     return this.auth.getProfile(user.id);
   }
 
+  // PUT /api/v1/me/profile — Lưu hoặc cập nhật chỉ số thể chất của user lên DB.
   @Put('me/profile')
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAuthGuard)
@@ -80,6 +89,7 @@ export class AuthController {
     return this.auth.updateProfile(user.id, profile);
   }
 
+  // DELETE /api/v1/me — Xóa tài khoản và toàn bộ lịch sử kế hoạch liên quan (trả HTTP 204 No Content).
   @Delete('me')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UseGuards(JwtAuthGuard)

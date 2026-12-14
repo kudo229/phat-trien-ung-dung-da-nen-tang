@@ -10,6 +10,8 @@ import '../../widgets/plan_status.dart';
 import '../../models/plan_schedule.dart';
 import '../../models/feedback_state.dart';
 
+// Màn hình Kế hoạch (PlanScreen): hiển thị thực đơn & bài tập cho chu kỳ 3 ngày.
+// Có 2 chế độ: xem chu kỳ hiện tại (archivedCycle == null) hoặc chỉ xem lại 1 chu kỳ cũ đã lưu.
 class PlanScreen extends StatefulWidget {
   const PlanScreen({super.key, this.archivedCycle});
   final PlanCycle? archivedCycle;
@@ -128,6 +130,7 @@ class _PlanScreenState extends State<PlanScreen> {
                 ],
               ),
             ),
+          // Nút điều hướng sang màn hình Lịch sử kế hoạch đã lưu trên máy chủ (HistoryScreen).
           if (widget.archivedCycle == null) ...[
             const SizedBox(height: 12),
             OutlinedButton.icon(

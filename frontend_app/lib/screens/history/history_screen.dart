@@ -16,12 +16,17 @@ import '../../widgets/auth_sheet.dart';
 import '../../widgets/plan_content.dart';
 import '../../widgets/ui_kit.dart';
 
+// Định dạng thời gian UTC sang giờ địa phương (dd/MM/yyyy · HH:mm) để hiển thị trên thẻ lịch sử.
 String formatHistoryDateTime(DateTime utc) {
   final local = utc.toLocal();
   String two(int n) => n.toString().padLeft(2, '0');
   return '${two(local.day)}/${two(local.month)}/${local.year} · ${two(local.hour)}:${two(local.minute)}';
 }
 
+// Màn hình Lịch sử kế hoạch (HistoryScreen):
+// - Nếu chưa đăng nhập (chế độ khách) → hiện lời nhắc + nút mở AuthSheet đăng nhập.
+// - Nếu đã đăng nhập → gọi API GET /api/v1/plans/history lấy danh sách kế hoạch đã lưu trên DB.
+// - Khi bấm vào 1 thẻ kế hoạch → gọi historyPlan(id) tải chi tiết và mở trang xem lại.
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
 
@@ -30,11 +35,12 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
-  List<PlanSummary> _plans = const [];
-  bool _loading = false;
-  String? _error;
-  String? _loadedForUserId;
+  List<PlanSummary> _plans = const []; // Danh sách tóm tắt các kế hoạch lấy từ server.
+  bool _loading = false; // Cờ đang tải danh sách.
+  String? _error; // Thông báo lỗi tiếng Việt nếu tải thất bại.
+  String? _loadedForUserId; // Ghi nhớ userId đã tải lịch sử để tự động tải lại khi đổi tài khoản.
 
+  // Tự động chạy khi AuthProvider thay đổi (vd: vừa đăng nhập hoặc vừa đăng xuất).
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -43,8 +49,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
     if (userId != _loadedForUserId) {
       _loadedForUserId = userId;
       if (userId != null) {
+        // Vừa đăng nhập → gọi API tải lịch sử của user này.
         unawaited(_loadHistory());
       } else {
+        // Vừa đăng xuất → xóa danh sách cũ khỏi màn hình.
         setState(() {
           _plans = const [];
           _loading = false;
@@ -54,6 +62,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
   }
 
+  // Gọi AuthProvider.fetchHistory() → cập nhật danh sách _plans hoặc hiển thị lỗi.
   Future<void> _loadHistory() async {
     final auth = context.read<AuthProvider?>();
     if (auth == null || !auth.isSignedIn || _loading) return;

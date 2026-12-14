@@ -152,6 +152,48 @@ class MealDetailScreen extends StatelessWidget {
                     fat: meal.fatG,
                   ),
                 ),
+                if (meal.foodCertificate case final cert?) ...[
+                  const SizedBox(height: 14),
+                  SurfacePanel(
+                    color: AppColors.primarySoft,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.verified_user_outlined,
+                              color: AppColors.primaryDark,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Chứng chỉ thực phẩm · ${cert.code}',
+                                style: AppTextStyles.h4.copyWith(
+                                  color: AppColors.primaryDark,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '${cert.issuer} · ${cert.standard}',
+                          style: AppTextStyles.bodySmall.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          cert.note,
+                          style: AppTextStyles.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SectionTitle(
                   title: 'Nguyên liệu',
                   subtitle: 'Định lượng theo khẩu phần của món',

@@ -1,3 +1,5 @@
+// Bộ Widget Test kiểm tra luồng Đăng nhập / Đăng ký / Đổi mật khẩu / Đăng xuất / Xóa tài khoản trên giao diện Flutter:
+// Dùng SharedPreferences giả lập và FakeBackend (không cần bật server thật) để test các màn hình Welcome, Settings, Profile.
 import 'dart:convert';
 
 import 'package:flutter/material.dart';

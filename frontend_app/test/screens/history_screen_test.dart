@@ -1,3 +1,5 @@
+// Bộ Widget Test kiểm tra màn hình Lịch sử kế hoạch (HistoryScreen):
+// Giả lập từ chế độ khách → mở Lịch sử → đăng nhập → tự động tải danh sách và mở lại kế hoạch cũ.
 import 'dart:convert';
 
 import 'package:flutter/material.dart';

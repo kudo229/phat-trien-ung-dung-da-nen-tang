@@ -1,3 +1,8 @@
+// Bộ kiểm thử E2E (End-to-End) cho toàn bộ luồng Tài khoản:
+// Chạy NestJS thật với SQLite in-memory (trong RAM) qua thư viện supertest để kiểm tra:
+// 1. Đăng nhập mock & đồng bộ tài khoản theo email
+// 2. Đăng ký / Đăng nhập bằng Email + Mật khẩu, đổi mật khẩu, kiểm tra lỗi 400/401/409
+// 3. Lưu & khôi phục hồ sơ thể chất (/me/profile) và xóa tài khoản (/me)
 import request from 'supertest';
 import { createTestApp, loginMock, type TestApp } from './test-app.js';
 

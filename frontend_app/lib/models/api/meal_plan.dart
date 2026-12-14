@@ -113,6 +113,7 @@ class Meal {
     required this.carbsG,
     required this.fatG,
     required this.ingredients,
+    this.foodCertificate,
   });
 
   final String mealId;
@@ -124,6 +125,7 @@ class Meal {
   final num carbsG;
   final num fatG;
   final List<Ingredient> ingredients;
+  final FoodCertificate? foodCertificate;
 
   factory Meal.fromJson(Json json) => Meal(
         mealId: readString(json, 'meal_id'),
@@ -135,6 +137,9 @@ class Meal {
         carbsG: readNum(json, 'carbs_g'),
         fatG: readNum(json, 'fat_g'),
         ingredients: readList(json, 'ingredients', (item) => Ingredient.fromJson(readMap(item, 'ingredients[]'))),
+        foodCertificate: json['food_certificate'] == null
+            ? null
+            : FoodCertificate.fromJson(readMap(json['food_certificate'], 'food_certificate')),
       );
 
   Json toJson() => {
@@ -147,6 +152,48 @@ class Meal {
         'carbs_g': carbsG,
         'fat_g': fatG,
         'ingredients': ingredients.map((ingredient) => ingredient.toJson()).toList(),
+        if (foodCertificate != null) 'food_certificate': foodCertificate!.toJson(),
+      };
+}
+
+// Chứng chỉ an toàn & dinh dưỡng thực phẩm do Backend kiểm định cho từng món ăn.
+class FoodCertificate {
+  const FoodCertificate({
+    required this.code,
+    required this.issuer,
+    required this.standard,
+    required this.status,
+    required this.verifiedIngredients,
+    required this.note,
+  });
+
+  final String code;
+  final String issuer;
+  final String standard;
+  final String status;
+  final List<String> verifiedIngredients;
+  final String note;
+
+  factory FoodCertificate.fromJson(Json json) => FoodCertificate(
+        code: readString(json, 'code'),
+        issuer: readString(json, 'issuer'),
+        standard: readString(json, 'standard'),
+        status: readString(json, 'status'),
+        verifiedIngredients: readList(
+          json,
+          'verified_ingredients',
+          (item) => item is String ? item : throw const FormatException('"verified_ingredients" phải là mảng chuỗi'),
+        ),
+        note: readString(json, 'note'),
+      );
+
+  Json toJson() => {
+        'code': code,
+        'issuer': issuer,
+        'standard': standard,
+        'status': status,
+        'verified_ingredients': verifiedIngredients,
+        'note': note,
       };
 }
 

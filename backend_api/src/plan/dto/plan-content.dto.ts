@@ -9,6 +9,7 @@ import {
   IsInt,
   IsNotEmpty,
   IsNumber,
+  IsOptional,
   IsPositive,
   IsString,
   Max,
@@ -22,6 +23,7 @@ import {
   IngredientUnit,
 } from '../enums/ingredient.enum.js';
 import { MealType } from '../enums/meal-type.enum.js';
+import { FoodCertificateDto } from '../food-certification.js';
 
 // Nội dung plan do Gemini hoặc thực đơn mẫu tạo ra (BRD mục 6.2), chưa có ID và danh sách đi chợ.
 
@@ -94,6 +96,13 @@ export class MealContentDto {
   @ValidateNested({ each: true })
   @Type(() => IngredientDto)
   ingredients: IngredientDto[];
+
+  // Chứng chỉ thực phẩm do server kiểm định và gắn vào từng món sau khi pass kiểm tra.
+  @ApiProperty({ type: FoodCertificateDto, required: false })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => FoodCertificateDto)
+  food_certificate?: FoodCertificateDto;
 }
 
 export class ExerciseContentDto {

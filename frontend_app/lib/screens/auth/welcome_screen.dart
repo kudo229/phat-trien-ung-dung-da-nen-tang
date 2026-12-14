@@ -1,19 +1,29 @@
+// Thư viện giao diện Material của Flutter và Provider để đọc trạng thái toàn cục.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+// Các Provider quản lý trạng thái: Tài khoản, Nhập liệu ban đầu (Onboarding), Kế hoạch.
 import '../../providers/auth_provider.dart';
 import '../../providers/onboarding_provider.dart';
 import '../../providers/plan_provider.dart';
 
+// Hằng số đường dẫn màn hình (routes), bảng màu, font chữ và các Widget dùng chung.
 import '../../core/constants/routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../widgets/auth_sheet.dart';
 import '../../widgets/ui_kit.dart';
 
+// Màn hình Chào mừng (WelcomeScreen): điểm bắt đầu của ứng dụng.
+// Cho phép người dùng chọn "Bắt đầu ngay" (chế độ khách) hoặc "Đăng nhập" để đồng bộ hồ sơ & lịch sử từ Cloud DB.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
+  // Luồng xử lý sau khi người dùng bấm "Đăng nhập" thành công:
+  // 1. Mở bottom sheet đăng nhập (startAuthSignIn).
+  // 2. Tải lại chỉ số thể chất (fetchProfile) từ Cloud DB để nạp vào PlanProvider & OnboardingProvider.
+  // 3. Nếu trên máy chưa có kế hoạch, tự động tải kế hoạch gần nhất từ lịch sử (fetchHistory + fetchHistoryPlan).
+  // 4. Điều hướng thẳng vào Home (nếu đã có kế hoạch) hoặc Onboarding (nếu là tài khoản mới).
   Future<void> _handleSignIn(BuildContext context) async {
     final ok = await startAuthSignIn(context);
     if (!ok || !context.mounted) return;
@@ -24,11 +34,13 @@ class WelcomeScreen extends StatelessWidget {
 
     if (auth != null && auth.isSignedIn) {
       try {
+        // Khôi phục hồ sơ thể chất từ Cloud DB.
         final cloudProfile = await auth.fetchProfile();
         if (cloudProfile != null && context.mounted) {
           if (plans != null) await plans.applyProfile(cloudProfile);
           onboarding?.loadProfile(cloudProfile);
         }
+        // Khôi phục kế hoạch gần nhất nếu trên máy chưa có.
         if (plans != null && !plans.hasPlan && context.mounted) {
           final history = await auth.fetchHistory();
           if (history.isNotEmpty && context.mounted) {
@@ -47,15 +59,18 @@ class WelcomeScreen extends StatelessWidget {
     );
   }
 
+  // Hàm `build`: vẽ toàn bộ cây giao diện (Widget Tree) của màn hình Chào mừng.
   @override
   Widget build(BuildContext context) {
+    // `context.watch`: lắng nghe AuthProvider & PlanProvider; mỗi khi dữ liệu đổi, màn hình tự vẽ lại.
     final auth = context.watch<AuthProvider?>();
     final plans = context.watch<PlanProvider?>();
-    final isBusy = auth?.busy ?? false;
-    final user = auth?.user;
+    final isBusy = auth?.busy ?? false; // Đang xử lý đăng nhập hay không.
+    final user = auth?.user; // Thông tin user nếu đã đăng nhập (null nếu là khách).
 
     return Scaffold(
       body: Container(
+        // Nền chuyển sắc (gradient) từ xanh nhạt xuống màu nền chính.
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -64,22 +79,28 @@ class WelcomeScreen extends StatelessWidget {
           ),
         ),
         child: SafeArea(
+          // SafeArea tránh bị tai thỏ/thanh trạng thái che nội dung; ListView cho` phép cuộn dọc trên màn hình nhỏ.
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
             children: [
+              // Hiện cảnh báo nếu khôi phục kế hoạch cũ gặp vấn đề.
               if (plans?.restoreWarning case final String warning)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: NoticePanel(message: warning),
                 ),
+              // Hiện banner nhắc nhở nếu phiên đăng nhập vừa hết hạn.
               const SessionExpiredBanner(),
+              // Hiện khung báo lỗi màu đỏ nếu quá trình đăng nhập gặp lỗi.
               if (auth?.error case final String authError)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: NoticePanel(message: authError, error: true),
                 ),
+              // Logo thương hiệu SmartFit AI ở đầu trang.
               const BrandLogo(),
               const SizedBox(height: 16),
+              // Khung hình minh họa trung tâm (tỷ lệ 1.08) gồm nhân vật vẽ bằng Canvas + 2 thẻ nổi ("Bền bỉ", "Cân bằng").
               AspectRatio(
                 aspectRatio: 1.08,
                 child: Stack(
@@ -109,6 +130,7 @@ class WelcomeScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              // Tiêu đề chính với 2 màu chữ (đen + xanh thương hiệu).
               Text.rich(
                 TextSpan(
                   text: 'Khoẻ hơn mỗi ngày,\n',
@@ -127,6 +149,9 @@ class WelcomeScreen extends StatelessWidget {
                 style: AppTextStyles.bodyLarge.copyWith(color: AppColors.muted),
               ),
               const SizedBox(height: 20),
+              // Chia 2 giao diện theo trạng thái đăng nhập:
+              // - Nếu ĐÃ đăng nhập (`user != null`): hiện thẻ tên/email, nút Đăng xuất và nút Mở Dashboard.
+              // - Nếu CHƯA đăng nhập (`else`): hiện nút Bắt đầu ngay, nút Đăng nhập và nút Dùng chế độ khách.
               if (user != null) ...[
                 SurfacePanel(
                   child: Row(
@@ -163,6 +188,7 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                 ),
               ] else ...[
+                // Nút chính: đi tới màn hình nhập thông tin cơ thể (Onboarding).
                 GradientButton(
                   key: const Key('welcome-start-button'),
                   label: 'Bắt đầu ngay',
@@ -175,6 +201,7 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                 ),
                 const SizedBox(height: 12),
+                // Nút Đăng nhập: mở AuthSheet và đồng bộ dữ liệu từ server khi xong.
                 OutlinedButton(
                   key: const Key('welcome-signin-button'),
                   onPressed: isBusy ? null : () => _handleSignIn(context),
@@ -202,6 +229,7 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
+                // Nút bỏ qua đăng nhập để trải nghiệm ngay ở chế độ khách.
                 TextButton(
                   key: const Key('welcome-skip-button'),
                   onPressed: isBusy
@@ -219,6 +247,8 @@ class WelcomeScreen extends StatelessWidget {
       ),
     );
   }
+
+  // Hàm dựng thẻ nhỏ nổi (badge) có đổ bóng ở 2 bên hình minh họa.
   Widget _floating(IconData icon, String title, String subtitle) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
@@ -252,7 +282,7 @@ class WelcomeScreen extends StatelessWidget {
   );
 }
 
-/// Native drawing translated from the CSS person in the supplied export.
+/// Lớp vẽ hình minh họa nhân vật tập luyện bằng Canvas thuần của Flutter (không cần file ảnh PNG/SVG ngoài).
 class _WelcomeIllustration extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {

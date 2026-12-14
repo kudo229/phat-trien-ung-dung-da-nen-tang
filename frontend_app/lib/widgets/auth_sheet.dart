@@ -6,8 +6,8 @@ import '../core/theme/app_text_styles.dart';
 import '../providers/auth_provider.dart';
 import 'ui_kit.dart';
 
-/// Mở bảng Đăng nhập / Đăng ký bằng email và mật khẩu.
-/// Trả về `true` nếu xác thực thành công.
+/// Mở bảng BottomSheet Đăng nhập / Đăng ký bằng email và mật khẩu.
+/// Trả về `true` nếu xác thực thành công để màn hình gọi (vd: WelcomeScreen) biết và điều hướng tiếp.
 Future<bool> startAuthSignIn(
   BuildContext context, {
   bool initialRegister = false,
@@ -26,6 +26,7 @@ Future<bool> startAuthSignIn(
   return signedIn == true;
 }
 
+/// Mở bảng BottomSheet Đổi mật khẩu (chỉ mở được khi người dùng đã đăng nhập).
 Future<bool> showChangePasswordSheet(BuildContext context) async {
   final auth = context.read<AuthProvider?>();
   if (auth == null || !auth.isSignedIn) return false;
@@ -41,6 +42,7 @@ Future<bool> showChangePasswordSheet(BuildContext context) async {
   return changed == true;
 }
 
+// Widget chứa form Đăng nhập / Đăng ký (có thể chuyển qua lại giữa 2 tab trên cùng 1 sheet).
 class PasswordAuthSheet extends StatefulWidget {
   const PasswordAuthSheet({super.key, this.initialRegister = false});
 
@@ -51,11 +53,12 @@ class PasswordAuthSheet extends StatefulWidget {
 }
 
 class _PasswordAuthSheetState extends State<PasswordAuthSheet> {
-  late bool _isRegister = widget.initialRegister;
-  bool _obscurePassword = true;
-  bool _obscureConfirm = true;
-  String? _localError;
+  late bool _isRegister = widget.initialRegister; // true = tab Đăng ký, false = tab Đăng nhập.
+  bool _obscurePassword = true; // Ẩn/hiện ký tự mật khẩu.
+  bool _obscureConfirm = true; // Ẩn/hiện mật khẩu xác nhận.
+  String? _localError; // Lỗi kiểm tra nhanh tại chỗ (vd: xác nhận mật khẩu không khớp).
 
+  // Bộ điều khiển đọc giá trị chữ người dùng nhập ở các ô TextField.
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
@@ -63,6 +66,7 @@ class _PasswordAuthSheetState extends State<PasswordAuthSheet> {
 
   @override
   void dispose() {
+    // Giải phóng bộ nhớ của các TextEditingController khi đóng sheet.
     _name.dispose();
     _email.dispose();
     _password.dispose();
@@ -70,6 +74,7 @@ class _PasswordAuthSheetState extends State<PasswordAuthSheet> {
     super.dispose();
   }
 
+  // Chuyển qua lại giữa tab Đăng nhập và tab Đăng ký, đồng thời xóa thông báo lỗi cũ.
   void _switchMode(bool register) {
     if (_isRegister == register) return;
     context.read<AuthProvider>().clearError();
@@ -79,6 +84,10 @@ class _PasswordAuthSheetState extends State<PasswordAuthSheet> {
     });
   }
 
+  // Hàm xử lý khi bấm nút "Đăng nhập" hoặc "Tạo tài khoản":
+  // - Nếu đang ở tab Đăng ký: kiểm tra mật khẩu nhập lại khớp nhau → gọi auth.register(...)
+  // - Nếu đang ở tab Đăng nhập: gọi auth.loginWithPassword(...)
+  // - Nếu thành công (ok == true): đóng sheet và trả về true.
   Future<void> _submit() async {
     final auth = context.read<AuthProvider>();
     auth.clearError();
@@ -107,8 +116,11 @@ class _PasswordAuthSheetState extends State<PasswordAuthSheet> {
 
   @override
   Widget build(BuildContext context) {
+    // Lắng nghe AuthProvider để cập nhật trạng thái loading (auth.busy) và lỗi từ server (auth.error).
     final auth = context.watch<AuthProvider>();
+    // Ưu tiên hiển thị lỗi kiểm tra tại chỗ (_localError) trước, nếu không có thì hiện lỗi từ server.
     final errorMessage = _localError ?? auth.error;
+    // Lấy chiều cao bàn phím ảo (khi người dùng bấm vào ô nhập trên điện thoại) để đẩy form lên không bị che.
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     return Container(
       decoration: const BoxDecoration(
@@ -121,6 +133,7 @@ class _PasswordAuthSheetState extends State<PasswordAuthSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Thanh gạch ngang nhỏ ở đỉnh BottomSheet (tay nắm kéo).
             Center(
               child: Container(
                 width: 40,
@@ -132,6 +145,7 @@ class _PasswordAuthSheetState extends State<PasswordAuthSheet> {
               ),
             ),
             const SizedBox(height: 16),
+            // Thanh chuyển đổi 2 chế độ: [Đăng nhập] | [Đăng ký].
             Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
@@ -172,6 +186,7 @@ class _PasswordAuthSheetState extends State<PasswordAuthSheet> {
               style: AppTextStyles.bodySmall,
             ),
             const SizedBox(height: 14),
+            // Ô nhập Họ và tên: chỉ hiển thị khi đang ở tab Đăng ký (_isRegister == true).
             if (_isRegister) ...[
               TextField(
                 key: const Key('auth-name-input'),
@@ -187,6 +202,7 @@ class _PasswordAuthSheetState extends State<PasswordAuthSheet> {
               ),
               const SizedBox(height: 12),
             ],
+            // Ô nhập Email (bàn phím tối ưu có chữ @).
             TextField(
               key: const Key('auth-email-input'),
               controller: _email,
@@ -204,6 +220,7 @@ class _PasswordAuthSheetState extends State<PasswordAuthSheet> {
               ),
             ),
             const SizedBox(height: 12),
+            // Ô nhập Mật khẩu: có nút con mắt để bật/tắt ẩn ký tự (_obscurePassword).
             TextField(
               key: const Key('auth-password-input'),
               controller: _password,
@@ -215,6 +232,7 @@ class _PasswordAuthSheetState extends State<PasswordAuthSheet> {
                 auth.clearError();
                 if (_localError != null) setState(() => _localError = null);
               },
+              // Nếu đang ở tab Đăng nhập, bấm phím Enter/Done trên bàn phím sẽ gọi thẳng _submit().
               onSubmitted: (_) => (_isRegister || auth.busy) ? null : _submit(),
               decoration: InputDecoration(
                 labelText: 'Mật khẩu',
@@ -231,6 +249,7 @@ class _PasswordAuthSheetState extends State<PasswordAuthSheet> {
                 ),
               ),
             ),
+            // Ô Xác nhận mật khẩu: chỉ hiển thị khi đang ở tab Đăng ký.
             if (_isRegister) ...[
               const SizedBox(height: 12),
               TextField(
@@ -259,11 +278,13 @@ class _PasswordAuthSheetState extends State<PasswordAuthSheet> {
                 ),
               ),
             ],
+            // Khung hiện thông báo lỗi màu đỏ (nếu có).
             if (errorMessage != null) ...[
               const SizedBox(height: 12),
               NoticePanel(message: errorMessage, error: true),
             ],
             const SizedBox(height: 16),
+            // Nút bấm chính ("Đăng nhập" hoặc "Đăng ký"); tự khóa khi đang gọi API (auth.busy).
             GradientButton(
               key: const Key('auth-submit-button'),
               label: auth.busy
@@ -273,6 +294,7 @@ class _PasswordAuthSheetState extends State<PasswordAuthSheet> {
               onPressed: auth.busy ? null : _submit,
             ),
             const SizedBox(height: 6),
+            // Nút đóng sheet trả về `false` để dùng tiếp chế độ khách.
             TextButton(
               onPressed: auth.busy ? null : () => Navigator.pop(context, false),
               child: const Text('Bỏ qua, dùng chế độ khách'),
@@ -284,6 +306,7 @@ class _PasswordAuthSheetState extends State<PasswordAuthSheet> {
   }
 }
 
+// Widget BottomSheet cho phép người dùng đã đăng nhập Đổi mật khẩu.
 class ChangePasswordSheet extends StatefulWidget {
   const ChangePasswordSheet({super.key});
 
@@ -292,9 +315,9 @@ class ChangePasswordSheet extends StatefulWidget {
 }
 
 class _ChangePasswordSheetState extends State<ChangePasswordSheet> {
-  final _current = TextEditingController();
-  final _next = TextEditingController();
-  final _confirm = TextEditingController();
+  final _current = TextEditingController(); // Ô mật khẩu hiện tại.
+  final _next = TextEditingController(); // Ô mật khẩu mới.
+  final _confirm = TextEditingController(); // Ô nhập lại mật khẩu mới.
   bool _obscureCurrent = true;
   bool _obscureNext = true;
   String? _localError;
@@ -307,6 +330,7 @@ class _ChangePasswordSheetState extends State<ChangePasswordSheet> {
     super.dispose();
   }
 
+  // Kiểm tra 2 lần nhập mật khẩu mới khớp nhau rồi gọi auth.changePassword(...).
   Future<void> _submit() async {
     final auth = context.read<AuthProvider>();
     auth.clearError();
@@ -445,6 +469,7 @@ class _ChangePasswordSheetState extends State<ChangePasswordSheet> {
   }
 }
 
+// Widget nút tab nhỏ ("Đăng nhập" / "Đăng ký") có hiệu ứng chuyển màu mượt (AnimatedContainer).
 class _ModeTab extends StatelessWidget {
   const _ModeTab({
     super.key,
@@ -490,7 +515,7 @@ class _ModeTab extends StatelessWidget {
   }
 }
 
-/// Thông báo khi server trả 401 (JWT hết hạn hoặc tài khoản bị xoá) kèm nút đăng nhập lại.
+/// Banner màu vàng cảnh báo khi server trả 401 (JWT hết hạn hoặc tài khoản bị xóa), kèm nút đăng nhập lại.
 class SessionExpiredBanner extends StatelessWidget {
   const SessionExpiredBanner({super.key});
 

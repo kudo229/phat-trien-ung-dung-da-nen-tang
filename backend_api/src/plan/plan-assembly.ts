@@ -10,6 +10,7 @@ import type { PlanContentDto } from './dto/plan-content.dto.js';
 import { IngredientCategory, IngredientUnit } from './enums/ingredient.enum.js';
 import { MealType } from './enums/meal-type.enum.js';
 import type { PlanSource } from './enums/plan-source.enum.js';
+import { attachFoodCertificate } from './food-certification.js';
 import { normalizeKey } from './text.util.js';
 
 export const MEAL_ORDER = [MealType.BREAKFAST, MealType.LUNCH, MealType.DINNER];
@@ -37,11 +38,16 @@ export function assemblePlan(
     );
     return {
       day_number: dayNumber,
-      meals: meals.map((meal, mealIndex) => ({
-        ...meal,
-        calories: Math.round(meal.calories),
-        meal_id: `m${dayNumber}_${mealIndex + 1}`,
-      })),
+      meals: meals.map((meal, mealIndex) => {
+        const rounded = {
+          ...meal,
+          calories: Math.round(meal.calories),
+        };
+        return {
+          ...attachFoodCertificate(rounded),
+          meal_id: `m${dayNumber}_${mealIndex + 1}`,
+        };
+      }),
       workout: {
         title: day.workout.title,
         duration_minutes: day.workout.duration_minutes,

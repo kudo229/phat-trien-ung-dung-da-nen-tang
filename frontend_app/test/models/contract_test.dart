@@ -98,4 +98,21 @@ void main() {
       'eating': 'on_plan',
     });
   });
+
+  test('FoodCertificate trong Meal giữ nguyên vòng tròn fromJson -> toJson', () {
+    final json = loadFixture('generate_plan');
+    final days = json['days'] as List;
+    final firstMeal = (days.first as Json)['meals'] as List;
+    (firstMeal.first as Json)['food_certificate'] = {
+      'code': 'VSATTP-VN-001',
+      'issuer': 'Viện Dinh dưỡng Quốc gia & Cục An toàn thực phẩm (VSATTP)',
+      'standard': 'QCVN Dinh dưỡng & An toàn thực phẩm Việt Nam (VietGAP)',
+      'status': 'verified',
+      'verified_ingredients': ['Gạo tẻ', 'Ức gà'],
+      'note': 'Đạt chuẩn thực phẩm sạch.',
+    };
+    final plan = MealPlan.fromJson(json);
+    expect(plan.days.first.meals.first.foodCertificate?.code, 'VSATTP-VN-001');
+    expect(plan.toJson(), equals(json));
+  });
 }

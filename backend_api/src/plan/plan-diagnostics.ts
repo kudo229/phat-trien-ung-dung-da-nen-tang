@@ -29,6 +29,8 @@ const HINTS: Record<string, string> = {
   DUPLICATE_MEAL: 'Use distinct meal names across all nine meals.',
   RESTRICTION_CONFLICT:
     'Recheck every original ingredient and exercise restriction; do not remove restrictions.',
+  FOOD_CERTIFICATE_FAILED:
+    'Meal or ingredients failed the Vietnamese Food Safety & Nutrition Certificate check. Replace with certified clean Vietnamese whole foods (thịt nạc, cá, trứng, đậu phụ, rau xanh, gạo/bún/phở), avoid unsafe/uncertified additives or raw foods, and keep macros consistent with calories.',
   INVALID_JSON: 'Return complete valid JSON without markdown or explanation.',
   INCOMPLETE_OUTPUT:
     'Return the complete three-day object within the output limit.',
