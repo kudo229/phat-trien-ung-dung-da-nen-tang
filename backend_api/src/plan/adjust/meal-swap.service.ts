@@ -33,33 +33,40 @@ import { pickOne, RandomSource } from './random-source.js';
 // Calo món mới lệch tối đa ±10% so với món cũ (BRD FR-4.1).
 export const SWAP_CALORIE_TOLERANCE = 0.1;
 
+// Service xử lý API Đổi món ăn (POST /api/v1/meals/swap):
+// Kết hợp Groq/Gemini AI theo tầm giá + vòng lặp kiểm định chứng chỉ thực phẩm + kho dự phòng an toàn.
 @Injectable()
 export class MealSwapService {
   private readonly logger = new Logger(MealSwapService.name);
 
   constructor(
-    @Inject(PLAN_AI) private readonly ai: PlanAi,
-    private readonly random: RandomSource,
+    @Inject(PLAN_AI) private readonly ai: PlanAi, // Dịch vụ gọi AI (Groq hoặc Gemini).
+    private readonly random: RandomSource, // Bộ chọn ngẫu nhiên khi lấy món từ kho dự phòng.
   ) {}
 
+  // Hàm chính thực hiện đổi 1 món ăn (`dto.meal_id`) sang món mới phù hợp tầm giá (`dto.cost_tier`).
   async swap(dto: SwapMealDto): Promise<MealPlanResponseDto> {
+    // Kiểm tra plan hiện tại hợp lệ, khớp meal_id và tính lại mục tiêu calo từ hồ sơ.
     const context = readClientPlan(dto.profile, dto.plan);
-    const [dayIndex, mealIndex] = parseMealId(dto.meal_id);
+    const [dayIndex, mealIndex] = parseMealId(dto.meal_id); // Vd: "m1_2" -> ngày 0, bữa 1.
     const original = context.plan.days[dayIndex]?.meals[mealIndex];
     if (!original)
       throw new BadRequestException(
         `meal_id ${dto.meal_id} không có trong plan`,
       );
 
+    // Tính khoảng calo cho phép của món mới (lệch tối đa ±10% so với món cũ).
     const range = swapCalorieRange(
       original.calories,
       mealCalorieBounds(context.target.target_calories)[original.meal_type],
     );
+    // Gom tên 9 món hiện có trong kế hoạch để không đổi trùng món cũ.
     const usedNames = new Set(
       context.plan.days.flatMap((day) =>
         day.meals.map((meal) => normalizeKey(meal.name)),
       ),
     );
+    // Hàm tạo nhanh mảng 3 ngày mới sau khi thế `meal` vào đúng vị trí đang đổi.
     const withMeal = (meal: MealContentDto): DayContentDto[] =>
       context.plan.days.map((day, d) => ({
         ...day,
@@ -67,6 +74,13 @@ export class MealSwapService {
           d === dayIndex && m === mealIndex ? meal : existing,
         ),
       }));
+    // Bộ quy tắc kiểm tra 1 món ăn ứng viên (dùng cho cả vòng lặp AI lẫn kho dự phòng):
+    // 1. Đúng loại bữa (sáng/trưa/tối)
+    // 2. Calo nằm trong khoảng ±10%
+    // 3. Không trùng tên món đã có trong kế hoạch
+    // 4. Không chứa nguyên liệu người dùng dị ứng/kiêng
+    // 5. Vượt qua kiểm định Chứng chỉ thực phẩm (verifyMealCertificate)
+    // 6. Không phá vỡ tổng calo và macro của cả ngày
     const violations = (meal: MealContentDto): string[] => [
       ...(meal.meal_type === original.meal_type
         ? []
@@ -85,6 +99,7 @@ export class MealSwapService {
       ...findPlanViolations({ days: withMeal(meal) }, context.target),
     ];
 
+    // Bước 1: Thử gọi AI (kèm vòng lặp retry nếu món chưa đạt chuẩn/chưa pass chứng chỉ).
     const fromAi = await this.fromAi(
       context,
       original,
@@ -93,6 +108,7 @@ export class MealSwapService {
       violations,
       dto.cost_tier,
     );
+    // Bước 2: Nếu AI lỗi hoặc hết lượt thử → chọn món đạt chuẩn từ kho swap-meals.json theo đúng tầm giá.
     const replacement =
       fromAi ?? this.fromPool(context, original, usedNames, violations, dto.cost_tier);
     if (!replacement) {
@@ -106,6 +122,7 @@ export class MealSwapService {
         ? [WARNINGS.restrictionsIncomplete]
         : []),
     ];
+    // Lắp ráp lại kế hoạch mới, gắn tem chứng chỉ thực phẩm và tính lại danh sách đi chợ.
     return rebuildPlan(context, withMeal(replacement), extra);
   }
 
@@ -174,6 +191,8 @@ export class MealSwapService {
   }
 }
 
+// Phân loại nhanh một món ăn thuộc phân khúc Tiết kiệm ('budget'), Tiêu chuẩn ('standard'), hay Cao cấp ('premium')
+// dựa trên nguyên liệu đạm chính (trứng/đậu -> budget; bò/cá hồi/tôm sú -> premium; còn lại -> standard).
 export function estimateMealCostTier(meal: MealContentDto): 'budget' | 'standard' | 'premium' {
   const text = (meal.name + ' ' + meal.ingredients.map((i) => i.name).join(' ')).toLowerCase();
   if (text.includes('bò') || text.includes('hồi') || text.includes('tôm sú') || text.includes('hải sản')) {

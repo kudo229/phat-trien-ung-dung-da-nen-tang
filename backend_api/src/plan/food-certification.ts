@@ -29,17 +29,21 @@ interface FoodCertificateRegistry {
   banned_or_unsafe_terms: string[];
 }
 
+// Đường dẫn tới file JSON chứa bộ danh mục món ăn, nguyên liệu sạch và chất cấm của Việt Nam.
 const REGISTRY_PATH = fileURLToPath(
   new URL('./data/food-certificates.json', import.meta.url),
 );
+// Đọc và nạp danh mục chứng chỉ 1 lần duy nhất lúc server khởi động để kiểm tra cực nhanh.
 const REGISTRY: FoodCertificateRegistry = JSON.parse(
   readFileSync(REGISTRY_PATH, 'utf-8'),
 ) as FoodCertificateRegistry;
 
+// Tạo Map tra cứu nhanh món ăn chuẩn theo tên đã bỏ dấu tiếng Việt.
 const CERTIFIED_FOOD_BY_KEY = new Map(
   REGISTRY.certified_foods.map((entry) => [normalizeKey(entry.name), entry]),
 );
 
+// Chuẩn hóa toàn bộ danh sách nguyên liệu sạch và từ khóa cấm về chữ thường không dấu.
 const CERTIFIED_INGREDIENT_KEYS = REGISTRY.certified_ingredients.map((name) =>
   normalizeKey(name),
 );
@@ -98,11 +102,13 @@ export interface FoodCertificateVerificationResult {
   failedIngredients: string[];
 }
 
+// Kiểm tra xem cụm từ `phraseKey` có xuất hiện nguyên vẹn (theo ranh giới từ) trong `haystackKey` không.
 function containsWholePhrase(haystackKey: string, phraseKey: string): boolean {
   if (!haystackKey || !phraseKey) return false;
   return ` ${haystackKey} `.includes(` ${phraseKey} `);
 }
 
+// Tìm xem tên món hoặc tên nguyên liệu có dính từ khóa chất cấm / thực phẩm không an toàn không.
 function findBannedTerm(text: string): string | null {
   const key = normalizeKey(text);
   for (const term of BANNED_TERM_KEYS) {
@@ -111,6 +117,8 @@ function findBannedTerm(text: string): string | null {
   return null;
 }
 
+// Kiểm tra 1 nguyên liệu có đạt chuẩn thực phẩm sạch không:
+// không rỗng, không dính chất cấm, và khớp danh mục nguyên liệu Việt Nam đã kiểm định.
 function isCertifiedIngredient(ingredientName: string): boolean {
   const key = normalizeKey(ingredientName);
   if (!key) return false;
@@ -120,6 +128,9 @@ function isCertifiedIngredient(ingredientName: string): boolean {
   );
 }
 
+// Sinh mã chứng chỉ thực phẩm:
+// - Nếu món có sẵn trong certified_foods -> dùng mã VSATTP-VN-xxx.
+// - Nếu là món mới do AI ghép từ nguyên liệu sạch -> sinh mã VDD-VN-xxxxxx (hash 6 ký tự).
 function buildCertificateCode(
   mealName: string,
   verifiedIngredients: string[],

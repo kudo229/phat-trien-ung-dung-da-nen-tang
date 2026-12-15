@@ -9,16 +9,18 @@ import type { PlanHistoryResponseDto } from './dto/plan-history-response.dto.js'
 
 export const HISTORY_LIMIT = 50;
 
+// Service quản lý Lịch sử kế hoạch & đồng bộ chi tiết món ăn/bài tập xuống Database (MySQL/SQLite).
 @Injectable()
 export class HistoryService {
   private readonly logger = new Logger(HistoryService.name);
 
   constructor(
     @InjectRepository(PlanRecord)
-    private readonly plans: Repository<PlanRecord>,
+    private readonly plans: Repository<PlanRecord>, // Repository thao tác bảng `plan_records`.
   ) {}
 
-  // Trả false thay vì ném lỗi: lịch sử lỗi không được làm mất plan vừa tạo xong.
+  // Lưu kế hoạch mới tạo xuống bảng `plan_records` và tách chi tiết sang `plan_meal_items` / `plan_workout_items`.
+  // Trả về false thay vì ném lỗi: lỗi lưu lịch sử không được làm hỏng kết quả kế hoạch vừa tạo cho người dùng.
   async save(userId: string, plan: MealPlanResponseDto): Promise<boolean> {
     try {
       const daily = plan.daily_target;
@@ -56,6 +58,7 @@ export class HistoryService {
     }
   }
 
+  // Lưu các chỉ số thể chất cơ bản vào bảng `users` (tuyệt đối lọc bỏ dị ứng/chấn thương nhạy cảm).
   async saveUserProfile(userId: string, profile: object): Promise<boolean> {
     try {
       const allowed = [

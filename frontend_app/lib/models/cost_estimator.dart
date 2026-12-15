@@ -1,7 +1,9 @@
+// File cost_estimator.dart: Bộ ước tính giá tiền món ăn và tổng chi phí đi chợ (VNĐ).
 import 'dart:ui';
 import 'api/codes.dart';
 import 'api/meal_plan.dart';
 
+// 3 phân khúc tầm giá dùng khi hiển thị thẻ món ăn và lọc đổi món ăn.
 enum MealCostTier {
   budget(
     code: 'budget',
@@ -33,12 +35,13 @@ enum MealCostTier {
     required this.color,
   });
 
-  final String code;
-  final String label;
-  final String rangeLabel;
-  final String badgeText;
-  final Color color;
+  final String code; // Mã gửi lên API (budget / standard / premium).
+  final String label; // Tên hiển thị tiếng Việt.
+  final String rangeLabel; // Khoảng giá hiển thị trên chip chọn.
+  final String badgeText; // Nhãn rút gọn trên thẻ chi tiết.
+  final Color color; // Màu phân biệt theo từng phân khúc.
 
+  // Chuyển chuỗi mã ('budget', 'standard', 'premium') thành enum MealCostTier tương ứng.
   static MealCostTier fromCode(String? code) {
     if (code == null) return MealCostTier.standard;
     for (final tier in MealCostTier.values) {
@@ -48,6 +51,7 @@ enum MealCostTier {
   }
 }
 
+// Kết quả ước tính chi phí cho 1 món ăn (giá thấp nhất, cao nhất, trung bình và tầm giá).
 class MealCostEstimate {
   const MealCostEstimate({
     required this.minVnd,
@@ -61,10 +65,12 @@ class MealCostEstimate {
   final int averageVnd;
   final MealCostTier tier;
 
+  // Chuỗi định dạng hiển thị nhanh, vd: "~32.000đ".
   String get formattedApprox => '~${formatVnd(averageVnd)}';
   String get formattedRange => '${formatVnd(minVnd)} – ${formatVnd(maxVnd)}';
 }
 
+// Kết quả tổng dự toán chi phí đi chợ cho cả chu kỳ 3 ngày (chia theo Đạm, Rau củ, Gia vị/Kho).
 class GroceryCostEstimate {
   const GroceryCostEstimate({
     required this.totalVnd,
@@ -87,12 +93,14 @@ class GroceryCostEstimate {
   String get formattedPantry => '~${formatVnd(pantryVnd)}';
 }
 
+// Hàm định dạng số tiền sang chuẩn VNĐ có dấu chấm ngăn cách hàng nghìn (vd: 32000 -> "32.000đ").
 String formatVnd(num amount) {
-  final rounded = ((amount / 1000).round() * 1000).toInt();
+  final rounded = ((amount / 1000).round() * 1000).toInt(); // Làm tròn tới hàng nghìn.
   final str = rounded.toString();
   final buffer = StringBuffer();
   final len = str.length;
   for (var i = 0; i < len; i++) {
+    // Cứ mỗi 3 chữ số tính từ phải sang trái thì chèn dấu '.'.
     if (i > 0 && (len - i) % 3 == 0) {
       buffer.write('.');
     }
@@ -263,6 +271,7 @@ int _estimateIngredientCost(String name, num amount, IngredientUnit unit, Ingred
   return (grams * 25).toInt();
 }
 
+// Hàm dự phòng: ước tính nhanh chi phí nếu món ăn chưa có chi tiết định lượng nguyên liệu.
 int _estimateFromNameAndCalories(String name, num calories) {
   final lower = name.toLowerCase();
   if (lower.contains('bò') || lower.contains('hải sản') || lower.contains('hồi')) {
@@ -274,10 +283,11 @@ int _estimateFromNameAndCalories(String name, num calories) {
   if (lower.contains('tôm') || lower.contains('thịt kho') || lower.contains('gà')) {
     return 32000;
   }
-  // Calorie-based approximation
+  // Ước lượng theo calo (~60đ/kcal) và giới hạn trong khoảng 18k–55k.
   return (calories * 60).clamp(18000, 55000).toInt();
 }
 
+// Tách chuỗi định lượng trên danh sách đi chợ (vd: "150g", "2 quả") thành cặp (số_lượng, đơn_vị).
 (num, IngredientUnit) _parseQuantity(String quantity) {
   final match = RegExp(r'^(\d+(?:\.\d+)?)\s*([a-zA-ZÀ-ỹ]+)?').firstMatch(quantity.trim());
   if (match == null) return (100, IngredientUnit.g);

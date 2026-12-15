@@ -12,10 +12,13 @@ import '../../widgets/plan_content.dart';
 import '../../widgets/ui_kit.dart';
 import 'edit_profile_sheet.dart';
 
+// Màn hình Cá nhân (ProfileScreen): hiển thị thông tin tài khoản, chỉ số cơ thể (BMI, mục tiêu)
+// và các nút điều hướng tới Chỉnh sửa hồ sơ, Lịch sử kế hoạch, và Cài đặt.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
   @override
   Widget build(BuildContext context) {
+    // Đọc hồ sơ hiện tại từ PlanProvider và trạng thái đăng nhập từ AuthProvider.
     final plans = context.watch<PlanProvider>(),
         profile = plans.editableProfile;
     final auth = context.watch<AuthProvider?>();
@@ -25,10 +28,12 @@ class ProfileScreen extends StatelessWidget {
         child: PlanEmpty(message: 'Chưa có hồ sơ được lưu.'),
       );
     }
+    // Tính chỉ số BMI = cân_nặng(kg) / (chiều_cao(m)^2).
     final bmi = profile.heightCm > 0
         ? profile.weightKg /
               ((profile.heightCm / 100) * (profile.heightCm / 100))
         : null;
+    // Đổi mã enum Goal sang tên tiếng Việt hiển thị trên thẻ.
     final goal = switch (profile.goal) {
       Goal.cut => 'Giảm mỡ',
       Goal.bulk => 'Tăng cơ',

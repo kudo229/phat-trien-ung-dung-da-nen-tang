@@ -9,16 +9,21 @@ import '../../providers/plan_provider.dart';
 import '../../widgets/plan_content.dart';
 import '../../widgets/ui_kit.dart';
 
+// Màn hình Chi tiết món ăn: hiển thị ảnh minh họa, calo, giá ước tính, macro, Chứng chỉ thực phẩm,
+// danh sách nguyên liệu, hướng dẫn nấu từng bước và nút Đổi món ở cuối màn hình.
 class MealDetailScreen extends StatelessWidget {
   const MealDetailScreen({super.key, this.mealId});
-  final String? mealId;
+  final String? mealId; // ID món ăn được truyền qua route arguments (vd: 'm1_2').
   @override
   Widget build(BuildContext context) {
+    // Lắng nghe PlanProvider: khi đổi món thành công, màn hình tự cập nhật sang món mới.
     final plans = context.watch<PlanProvider>();
+    // Tìm món có mealId khớp trong cả 3 ngày của kế hoạch hiện tại.
     final matches = plans.plan?.days
         .expand((d) => d.meals)
         .where((m) => m.mealId == mealId);
     final meal = matches == null || matches.isEmpty ? null : matches.first;
+    // Nếu không tìm thấy món → hiển thị màn hình thông báo trống.
     if (meal == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Chi tiết món ăn')),
@@ -27,10 +32,12 @@ class MealDetailScreen extends StatelessWidget {
         ),
       );
     }
+    // Lấy công thức nấu ăn chi tiết theo tên món (RecipeGuide) và ước tính giá tiền (CostEstimator).
     final recipe = RecipeGuide.forMeal(meal);
     final cost = estimateMealCost(meal);
     return Scaffold(
       backgroundColor: Colors.white,
+      // Thanh nút "Đổi món" cố định ở đáy màn hình.
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(
@@ -40,7 +47,7 @@ class MealDetailScreen extends StatelessWidget {
             icon: Icons.swap_horiz,
             onPressed: plans.busy
                 ? null
-                : () => openSwap(context, meal.mealId, meal: true),
+                : () => openSwap(context, meal.mealId, meal: true), // Mở SwapAction bottom sheet.
           ),
         ),
       ),
@@ -152,6 +159,7 @@ class MealDetailScreen extends StatelessWidget {
                     fat: meal.fatG,
                   ),
                 ),
+                // Khối hiển thị thông tin Chứng chỉ thực phẩm (chỉ hiện nếu món đã có foodCertificate từ server).
                 if (meal.foodCertificate case final cert?) ...[
                   const SizedBox(height: 14),
                   SurfacePanel(
@@ -194,6 +202,7 @@ class MealDetailScreen extends StatelessWidget {
                     ),
                   ),
                 ],
+                // Mục danh sách nguyên liệu kèm định lượng từng phần.
                 const SectionTitle(
                   title: 'Nguyên liệu',
                   subtitle: 'Định lượng theo khẩu phần của món',

@@ -15,6 +15,8 @@ import '../../widgets/common/custom_text_field.dart';
 import '../../widgets/restriction_fields.dart';
 import '../../widgets/ui_kit.dart';
 
+// BottomSheet Chỉnh sửa hồ sơ cơ thể & hạn chế (EditProfileSheet):
+// Cho phép sửa tuổi, chiều cao, cân nặng, mục tiêu, dị ứng/chấn thương rồi lưu nháp và đồng bộ lên Cloud DB.
 class EditProfileSheet extends StatefulWidget {
   const EditProfileSheet({super.key});
   @override
@@ -22,15 +24,17 @@ class EditProfileSheet extends StatefulWidget {
 }
 
 class _EditProfileSheetState extends State<EditProfileSheet> {
-  late final OnboardingProvider _form;
-  late final TextEditingController _age, _height, _weight;
-  final _other = <RestrictionKind, TextEditingController>{};
+  late final OnboardingProvider _form; // Quản lý validate và trạng thái form chỉnh sửa.
+  late final TextEditingController _age, _height, _weight; // Controller cho 3 ô số cơ bản.
+  final _other = <RestrictionKind, TextEditingController>{}; // Controller cho các ô nhập dị ứng/chấn thương "Khác".
   bool _saving = false;
   String? _error;
+
   @override
   void initState() {
     super.initState();
     _form = OnboardingProvider();
+    // Nạp dữ liệu hồ sơ đang dùng vào form để người dùng chỉnh sửa trực tiếp.
     final saved = context.read<PlanProvider>().editableProfile;
     if (saved != null) _form.loadProfile(saved);
     _age = TextEditingController(text: _form.ageText);
@@ -43,6 +47,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
 
   @override
   void dispose() {
+    // Giải phóng các controller khi đóng sheet.
     _age.dispose();
     _height.dispose();
     _weight.dispose();
@@ -53,11 +58,17 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     super.dispose();
   }
 
+  // Đồng bộ giá trị người dùng vừa gõ vào OnboardingProvider để kiểm tra hợp lệ ngay lập tức.
   void _change() => _form.updateBodyText(
     newAge: _age.text,
     newHeight: _height.text,
     newWeight: _weight.text,
   );
+
+  // Hàm lưu hồ sơ khi người dùng bấm "Lưu" hoặc "Lưu & Tạo lại kế hoạch":
+  // 1. Lưu bản nháp vào PlanProvider (trên máy).
+  // 2. Nếu đã đăng nhập → gọi ngầm auth.updateProfile(edited) đồng bộ lên TiDB Cloud (chỉ lưu chỉ số thể chất).
+  // 3. Nếu regenerate == true → chuyển sang màn hình GeneratingPlan để tạo thực đơn mới theo chỉ số mới.
   Future<void> _save(bool regenerate) async {
     final plans = context.read<PlanProvider>();
     if (_saving || plans.busy) return;

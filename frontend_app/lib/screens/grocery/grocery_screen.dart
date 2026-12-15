@@ -10,6 +10,9 @@ import '../../providers/plan_provider.dart';
 import '../../widgets/plan_content.dart';
 import '../../widgets/ui_kit.dart';
 
+// Màn hình Đi chợ (GroceryScreen):
+// Hiển thị toàn bộ nguyên liệu đã gộp cho 3 ngày, thanh tiến độ đã mua/đã có sẵn,
+// bảng dự toán tổng tiền đi chợ (VNĐ) và bộ lọc theo từ khóa / nhóm nguyên liệu.
 class GroceryScreen extends StatefulWidget {
   const GroceryScreen({super.key});
   @override
@@ -17,14 +20,18 @@ class GroceryScreen extends StatefulWidget {
 }
 
 class _GroceryScreenState extends State<GroceryScreen> {
-  String _query = '';
-  IngredientCategory? _category;
-  bool _showHave = false;
+  String _query = ''; // Từ khóa tìm kiếm nguyên liệu trong ô Search.
+  IngredientCategory? _category; // Lọc theo nhóm (null = tất cả, hoặc Đạm / Rau củ / Gia vị).
+  bool _showHave = false; // Bật/tắt hiển thị các món đã đánh dấu "Có sẵn ở nhà".
+
+  // Đổi mã enum IngredientCategory sang nhãn tiếng Việt.
   String label(IngredientCategory c) => switch (c) {
     IngredientCategory.protein => 'Đạm',
     IngredientCategory.produce => 'Rau củ quả',
     IngredientCategory.pantry => 'Gạo, bún & gia vị',
   };
+
+  // Bọc thao tác lưu trạng thái tích chọn vào shared_preferences (báo SnackBar nếu lỗi).
   Future<void> _save(Future<void> Function() action) async {
     try {
       await action();
@@ -41,9 +48,11 @@ class _GroceryScreenState extends State<GroceryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Lắng nghe kế hoạch hiện tại (PlanProvider) và trạng thái checklist đi chợ (GroceryProvider).
     final plan = context.watch<PlanProvider>().plan;
     final grocery = context.watch<GroceryProvider>();
     if (plan == null) return const SafeArea(child: PlanEmpty());
+    // Đếm tổng số nguyên liệu có trong danh sách đi chợ.
     final total = plan.groceryList.fold<int>(0, (n, g) => n + g.items.length);
     if (total == 0) {
       return const SafeArea(
@@ -54,6 +63,7 @@ class _GroceryScreenState extends State<GroceryScreen> {
         ),
       );
     }
+    // Đếm số nguyên liệu đã đánh dấu "Đã mua" hoặc "Đã có sẵn" để tính % tiến độ.
     final ready = plan.groceryList.fold<int>(
       0,
       (n, g) =>

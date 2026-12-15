@@ -1,5 +1,7 @@
+// File recipe_guide.dart: Sinh hướng dẫn nấu ăn chi tiết từng bước, mẹo đầu bếp và lưu ý dinh dưỡng cho từng món Việt.
 import 'api/meal_plan.dart';
 
+// Mô hình 1 bước nấu ăn (số thứ tự, tiêu đề, thời gian, hướng dẫn chi tiết và mẹo nhỏ).
 class CookingStep {
   const CookingStep({
     required this.stepNumber,
@@ -9,13 +11,14 @@ class CookingStep {
     this.tip,
   });
 
-  final int stepNumber;
-  final String title;
-  final String duration;
-  final String instruction;
-  final String? tip;
+  final int stepNumber; // Thứ tự bước (1, 2, 3...).
+  final String title; // Tên ngắn gọn của bước.
+  final String duration; // Thời gian thực hiện (vd: "5 phút").
+  final String instruction; // Nội dung hướng dẫn chi tiết.
+  final String? tip; // Mẹo đầu bếp cho riêng bước này (có thể null).
 }
 
+// Mô hình toàn bộ công thức nấu ăn của 1 món.
 class RecipeGuide {
   const RecipeGuide({
     required this.prepMinutes,
@@ -26,17 +29,18 @@ class RecipeGuide {
     required this.nutritionNote,
   });
 
-  final int prepMinutes;
-  final int cookMinutes;
-  int get totalMinutes => prepMinutes + cookMinutes;
+  final int prepMinutes; // Thời gian sơ chế (phút).
+  final int cookMinutes; // Thời gian nấu (phút).
+  int get totalMinutes => prepMinutes + cookMinutes; // Tổng thời gian hoàn thành.
   int get estimatedMinutes => totalMinutes;
-  final String difficulty;
-  final List<CookingStep> steps;
-  final String cookingTip;
-  final String nutritionNote;
+  final String difficulty; // Độ khó (Rất dễ / Dễ / Trung bình).
+  final List<CookingStep> steps; // Danh sách các bước chế biến.
+  final String cookingTip; // Mẹo đầu bếp tổng quát của món.
+  final String nutritionNote; // Lưu ý giá trị dinh dưỡng của món.
 
+  // Hàm nhà máy (factory method): nhận vào 1 đối tượng Meal và trả về RecipeGuide phù hợp với tên món ăn.
   static RecipeGuide forMeal(Meal meal) {
-    final lowerName = meal.name.toLowerCase();
+    final lowerName = meal.name.toLowerCase(); // Chuyển tên món về chữ thường để đối chiếu từ khóa.
 
     // 1. BÁNH XÈO
     if (lowerName.contains('bánh xèo')) {

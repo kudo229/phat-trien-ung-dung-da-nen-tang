@@ -238,6 +238,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 }
 
+// Thẻ hiển thị tóm tắt 1 kế hoạch trong danh sách Lịch sử (calo mục tiêu, ngày tạo, nhãn "Đang mở" nếu trùng plan hiện tại).
 class _HistorySummaryCard extends StatelessWidget {
   const _HistorySummaryCard({
     required this.summary,
@@ -322,6 +323,7 @@ class _HistorySummaryCard extends StatelessWidget {
   }
 }
 
+// Màn hình Chi tiết 1 kế hoạch cũ trong Lịch sử: gọi API lấy lại toàn bộ 3 ngày bữa ăn & bài tập theo summary.id.
 class HistoryDetailScreen extends StatefulWidget {
   const HistoryDetailScreen({super.key, required this.summary});
 
@@ -332,17 +334,19 @@ class HistoryDetailScreen extends StatefulWidget {
 }
 
 class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
-  MealPlan? _plan;
+  MealPlan? _plan; // Kế hoạch 3 ngày đầy đủ sau khi tải từ server.
   bool _loading = true;
   String? _error;
-  int _selectedDay = 1;
+  int _selectedDay = 1; // Ngày đang chọn xem (1, 2 hoặc 3).
 
   @override
   void initState() {
     super.initState();
+    // Vừa mở màn hình chi tiết là tự động gọi API tải nội dung kế hoạch.
     unawaited(_loadDetail());
   }
 
+  // Gọi AuthProvider.fetchHistoryPlan(id) -> hiển thị chi tiết hoặc báo lỗi.
   Future<void> _loadDetail() async {
     final auth = context.read<AuthProvider?>();
     if (auth == null) return;
